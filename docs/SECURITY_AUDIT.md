@@ -1,7 +1,7 @@
 # Security Vulnerability Audit - PyPerfGuard
 
 **Audit Date:** 2026-10-27
-**Repository:** /Users/georgimullassery/Desktop/Projects/PyPerfGuard
+**Repository:** https://github.com/Mullassery/PyPerfGuard
 **Total Findings:** 1
 
 ## Summary

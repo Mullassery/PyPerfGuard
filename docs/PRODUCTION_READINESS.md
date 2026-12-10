@@ -1,6 +1,6 @@
 # Production Readiness Assessment: PyPerfGuard
 
-**Repository:** /Users/georgimullassery/Desktop/Projects/PyPerfGuard
+**Repository:** https://github.com/Mullassery/PyPerfGuard
 **Assessment Date:** 2026-10-27T06:21:16Z
 **Assessment Type:** Read-only audit (no source code modifications)
 
