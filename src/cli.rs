@@ -186,6 +186,12 @@ pub struct CheckArgs {
     /// Emit the machine-readable check JSON to stdout.
     #[arg(long)]
     pub json: bool,
+
+    /// Also write the outcomes as a PAIF document (the Data Pipeline
+    /// Reliability & Quality family's finding format) to this path; `-` for
+    /// stdout. A copy goes to `PAIF_OUTPUT_DIR` when that is set.
+    #[arg(long, value_name = "PATH")]
+    pub paif: Option<PathBuf>,
 }
 
 /// Arguments for `compare`.

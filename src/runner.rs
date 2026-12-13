@@ -193,6 +193,7 @@ pub fn ad_hoc_benchmark(id: &str, command: Vec<String>) -> BenchmarkConfig {
         capture_limit_bytes: 64 * 1024,
         measure: Default::default(),
         policy: Default::default(),
+        resource: None,
     }
 }
 

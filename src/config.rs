@@ -152,6 +152,12 @@ pub struct BenchmarkConfig {
     /// Regression policy.
     #[serde(default)]
     pub policy: PolicyConfig,
+    /// PAIF resource id of what this benchmark measures, such as
+    /// `airflow.dag:orders_daily` or `dataset:orders`. `check --paif` links its
+    /// findings to that resource, so the family's team report shows the
+    /// slow-down next to the pipeline's other findings.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resource: Option<String>,
 }
 
 fn default_warmups() -> u32 {
@@ -378,6 +384,16 @@ impl LoadedConfig {
                     "benchmark '{}' has an empty executable",
                     b.id
                 )));
+            }
+            if let Some(resource) = &b.resource {
+                if !crate::paif::valid_resource_id(resource) {
+                    return Err(Error::Config(format!(
+                        "benchmark '{}' has resource '{resource}', which is not a PAIF resource id: \
+                         use <type>:<name> with a lower-case type, such as \
+                         'airflow.dag:orders_daily' or 'dataset:orders'",
+                        b.id
+                    )));
+                }
             }
             if b.repetitions == 0 {
                 return Err(Error::Config(format!(

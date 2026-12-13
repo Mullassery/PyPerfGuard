@@ -608,3 +608,122 @@ fn does_not_access_sibling_repositories() {
         .collect();
     assert!(after.is_empty(), "version must not create files");
 }
+
+// ---------------------------------------------------------------------------
+// PAIF output (the Data Pipeline Reliability & Quality family format)
+// ---------------------------------------------------------------------------
+
+#[test]
+fn check_writes_paif_linked_to_the_pipeline_resource() {
+    let tmp = tempfile::tempdir().unwrap();
+    let cfg = synthetic_config().replace(
+        "repetitions = 5\n",
+        "repetitions = 5\nresource = \"airflow.dag:orders_daily\"\n",
+    );
+    write_config(tmp.path(), &cfg);
+    let base = synthetic("synth", &["echo", "x"], &[100.0; 5], &[1000; 5]);
+    let cur = synthetic("synth", &["echo", "x"], &[130.0; 5], &[1010; 5]);
+    let bp = write_result(tmp.path(), "base.json", &base);
+    let cp = write_result(tmp.path(), "cur.json", &cur);
+    let inbox = tmp.path().join("inbox");
+
+    let out = bin()
+        .current_dir(tmp.path())
+        .env(
+            "TRACEPARENT",
+            "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01",
+        )
+        .env("PAIF_OUTPUT_DIR", &inbox)
+        .args([
+            "check",
+            "--result",
+            cp.to_str().unwrap(),
+            "--baseline",
+            bp.to_str().unwrap(),
+            "--paif",
+            "-",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(code(&out), 1, "stderr={}", stderr(&out));
+    // stdout is only the PAIF document; the readable report went to stderr.
+    let doc: serde_json::Value = serde_json::from_str(&stdout(&out)).unwrap();
+    assert!(stderr(&out).contains("regression"));
+
+    assert_eq!(doc["paif_version"], "1.0");
+    assert_eq!(doc["tool"]["name"], "PyPerfGuard");
+    assert_eq!(doc["trace"]["trace_id"], "0af7651916cd43dd8448eb211c80319c");
+    assert_eq!(doc["scope"]["key"], "deadbeef");
+    let findings = doc["findings"].as_array().unwrap();
+    let regression = findings
+        .iter()
+        .find(|f| f["rule_id"] == "PERF.REGRESSION.WALL_TIME")
+        .expect("wall-time regression finding");
+    assert_eq!(regression["severity"], "high");
+    assert_eq!(regression["category"], "performance");
+    assert_eq!(regression["resource"]["id"], "benchmark:synth");
+    assert_eq!(
+        regression["related_resources"][0],
+        serde_json::json!({"id": "airflow.dag:orders_daily", "relation": "part_of"})
+    );
+    assert!(regression["message"].as_str().unwrap().contains("+30.0%"));
+    assert!(regression["fingerprint"]
+        .as_str()
+        .unwrap()
+        .starts_with("sha256:"));
+
+    let copies: Vec<_> = std::fs::read_dir(&inbox).unwrap().collect();
+    assert_eq!(copies.len(), 1);
+}
+
+#[test]
+fn check_paif_input_errors_are_descriptive() {
+    let tmp = tempfile::tempdir().unwrap();
+    let cfg = synthetic_config().replace(
+        "repetitions = 5\n",
+        "repetitions = 5\nresource = \"Orders\"\n",
+    );
+    write_config(tmp.path(), &cfg);
+    let out = run_in(tmp.path(), &["validate"]);
+    assert_eq!(code(&out), 2);
+    assert!(
+        stderr(&out).contains("not a PAIF resource id"),
+        "{}",
+        stderr(&out)
+    );
+
+    write_config(tmp.path(), synthetic_config());
+    let cur = synthetic("synth", &["echo", "x"], &[100.0; 5], &[1000; 5]);
+    let cp = write_result(tmp.path(), "cur.json", &cur);
+    let out = run_in(
+        tmp.path(),
+        &[
+            "check",
+            "--result",
+            cp.to_str().unwrap(),
+            "--json",
+            "--paif",
+            "-",
+        ],
+    );
+    assert_eq!(code(&out), 2);
+    assert!(stderr(&out).contains("both write to stdout"));
+
+    std::fs::write(tmp.path().join("afile"), "x").unwrap();
+    let out = run_in(
+        tmp.path(),
+        &[
+            "check",
+            "--result",
+            cp.to_str().unwrap(),
+            "--paif",
+            "afile/out.json",
+        ],
+    );
+    assert_eq!(code(&out), 2);
+    assert!(
+        stderr(&out).contains("is a file, not a directory"),
+        "{}",
+        stderr(&out)
+    );
+}

@@ -319,6 +319,25 @@ fn check(args: CheckArgs, config_path: Option<PathBuf>) -> Result<i32> {
     let opts = runner_options(args.warmups, args.repetitions, args.timeout);
 
     let mut reports: Vec<PolicyReport> = Vec::new();
+    // Kept for PAIF: run status and the pipeline resource each benchmark measures.
+    let mut results: std::collections::BTreeMap<String, crate::results::BenchmarkResult> =
+        std::collections::BTreeMap::new();
+    let resources: std::collections::BTreeMap<String, String> = cfg
+        .as_ref()
+        .map(|c| {
+            c.config
+                .benchmarks
+                .iter()
+                .filter_map(|b| b.resource.clone().map(|r| (b.id.clone(), r)))
+                .collect()
+        })
+        .unwrap_or_default();
+    let paif_to_stdout = args.paif.as_deref().is_some_and(|p| p.as_os_str() == "-");
+    if paif_to_stdout && args.json {
+        return Err(Error::Usage(
+            "--json and --paif - both write to stdout; give --paif a file path".into(),
+        ));
+    }
 
     if let Some(result_path) = &args.result {
         // Compare an existing result; do not run anything.
@@ -343,6 +362,7 @@ fn check(args: CheckArgs, config_path: Option<PathBuf>) -> Result<i32> {
             baseline.as_ref().map(|s| s.source.clone()),
             &current,
         ));
+        results.insert(current.benchmark_id.clone(), current);
     } else {
         let jobs: Vec<(String, PolicyConfig)> = if !args.select.command.is_empty() {
             let id = args
@@ -406,6 +426,7 @@ fn check(args: CheckArgs, config_path: Option<PathBuf>) -> Result<i32> {
                 baseline.as_ref().map(|s| s.source.clone()),
                 &current,
             ));
+            results.insert(current.benchmark_id.clone(), current);
         }
     }
 
@@ -425,11 +446,34 @@ fn check(args: CheckArgs, config_path: Option<PathBuf>) -> Result<i32> {
         let json =
             serde_json::to_string_pretty(&out).map_err(|e| Error::Serialization(e.to_string()))?;
         println!("{json}");
+    } else if paif_to_stdout {
+        // stdout carries the PAIF document; the readable report goes to stderr.
+        for r in &reports {
+            eprint!("{}", report::terminal_policy(r));
+            eprintln!();
+        }
     } else {
         for r in &reports {
             print!("{}", report::terminal_policy(r));
             println!();
         }
+    }
+
+    if let Some(path) = &args.paif {
+        let mut doc = crate::paif::PaifDocument::new(std::env::args().collect::<Vec<String>>());
+        let key = results
+            .values()
+            .find_map(|r| r.revision.commit.clone())
+            .unwrap_or_else(|| {
+                reports
+                    .iter()
+                    .map(|r| r.benchmark_id.as_str())
+                    .collect::<Vec<_>>()
+                    .join(",")
+            });
+        doc.set_scope(&key);
+        crate::paif::add_reports(&mut doc, &reports, &results, &resources);
+        doc.write(path)?;
     }
 
     // Markdown summary for CI.

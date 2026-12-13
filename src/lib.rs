@@ -13,6 +13,7 @@ pub mod config;
 pub mod error;
 pub mod git;
 pub mod metric;
+pub mod paif;
 pub mod policy;
 pub mod process;
 pub mod report;
