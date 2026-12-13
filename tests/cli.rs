@@ -709,6 +709,27 @@ fn check_paif_input_errors_are_descriptive() {
     assert_eq!(code(&out), 2);
     assert!(stderr(&out).contains("both write to stdout"));
 
+    #[cfg(unix)]
+    {
+        let out = run_in(
+            tmp.path(),
+            &[
+                "check",
+                "--result",
+                cp.to_str().unwrap(),
+                "--paif",
+                "/dev/null",
+            ],
+        );
+        assert_ne!(
+            code(&out),
+            5,
+            "internal error writing to /dev/null: {}",
+            stderr(&out)
+        );
+        assert!(!stderr(&out).contains("temp file"), "{}", stderr(&out));
+    }
+
     std::fs::write(tmp.path().join("afile"), "x").unwrap();
     let out = run_in(
         tmp.path(),

@@ -331,6 +331,13 @@ fn read_dir_sorted(dir: &Path) -> Result<Vec<PathBuf>> {
 
 /// Write `data` to `path` atomically using a temporary file and rename.
 pub fn atomic_write(path: &Path, data: &[u8]) -> Result<()> {
+    // `/dev/null`, a pipe or `/dev/stdout` cannot be replaced by renaming a
+    // temp file next to it (that fails, or would replace the device): write
+    // such special files directly.
+    if path.exists() && !path.is_file() && !path.is_dir() {
+        return fs::write(path, data)
+            .map_err(|e| Error::io(format!("writing {}", path.display()), e));
+    }
     let parent = path.parent().unwrap_or_else(|| Path::new("."));
     fs::create_dir_all(parent).map_err(|e| Error::io("creating directory", e))?;
     let tmp = parent.join(format!(
