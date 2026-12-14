@@ -52,13 +52,36 @@ records the method in every result. See [`docs/adr/0003-measurement-semantics.md
 ### From PyPI
 
 ```sh
-pip install pyperfguard
+pip install pyperfguard          # or: uv pip install pyperfguard / uv add pyperfguard
 pyperfguard --version
 ```
 
 The PyPI package ships the native binary as a platform wheel, so there is no
 Rust toolchain or separate build step. Wheels are published per platform; if no
-wheel exists for yours yet, use one of the source installs below.
+wheel exists for yours, pip and uv build it from the sdist (that needs a Rust
+toolchain).
+
+### From Python
+
+The same wheel installs a `pyperfguard` Python package that runs the binary
+and returns its JSON:
+
+```python
+import pyperfguard
+
+results = pyperfguard.run("load-orders", config="pyperfguard.toml")
+print(results[0]["summary"]["metrics"])
+
+gate = pyperfguard.check("load-orders", paif="perf.paif.json")
+if not gate.passed:              # a regression is a result, not an exception
+    raise SystemExit(gate.exit_code)
+
+pyperfguard.cli(["history", "load-orders"])   # any other command
+```
+
+`python -m pyperfguard ARGS` is the command line. Failures raise
+`pyperfguard.PerfGuardError` with the exit code and the binary's message;
+`PYPERFGUARD_BINARY` points the package at another binary.
 
 ### From source (requires a Rust toolchain)
 

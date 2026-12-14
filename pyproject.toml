@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyperfguard"
-version = "0.2.0"
+version = "0.3.0"
 description = "Native benchmark runner and performance regression guard"
 readme = "README.md"
 requires-python = ">=3.8"
@@ -20,8 +20,15 @@ classifiers = [
   "Topic :: System :: Benchmark",
 ]
 
+[project.urls]
+Homepage = "https://github.com/Mullassery/PyPerfGuard"
+Issues = "https://github.com/Mullassery/PyPerfGuard/issues"
+
 [tool.maturin]
+# The wheel carries the native binary (the `pyperfguard` command) and the
+# pure-Python `pyperfguard` package in python/ (its API wraps the binary).
 bindings = "bin"
+python-source = "python"
 module-name = "pyperfguard"
 features = []
 sources = []

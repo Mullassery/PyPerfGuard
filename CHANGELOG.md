@@ -5,6 +5,24 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-14
+
+### Added
+- A `pyperfguard` Python package in the wheel, next to the native command:
+  `pyperfguard.run(...)` and `pyperfguard.check(...)` return the result and
+  report JSON, `pyperfguard.cli(args)` runs any command, `python -m pyperfguard`
+  works, and errors raise `PerfGuardError` / `BinaryNotFoundError` with the
+  reason. Installs with `pip install pyperfguard` or `uv pip install pyperfguard`
+  (also from the sdist, which builds the binary). Before, the wheel held only
+  the binary and `import pyperfguard` failed.
+- `check --paif PATH` writes regressions as PAIF findings.
+- Result JSON carries the benchmark's configured `resource`.
+
+### Fixed
+- Writing results to `/dev/null` or a pipe crashed with exit 5.
+- The release workflow passed when no PyPI publishing method was configured,
+  so v0.2.0 never reached PyPI; it now fails and says what is missing.
+
 ## [0.2.0] - 2026-10-19
 
 ### Added

@@ -50,6 +50,39 @@ jobs:
       - run: cargo build --all-targets
       - run: cargo test --all
 
+  python:
+    # The wheel carries the binary and the `pyperfguard` Python package; check
+    # both install and work with pip and with uv.
+    name: Python package (${{ matrix.os }}, ${{ matrix.installer }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        installer: [pip, uv]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v6
+      - name: Build the wheel
+        run: uvx maturin build --release --out dist
+      - name: Install with ${{ matrix.installer }}
+        run: |
+          python -m venv .env
+          if [ "${{ matrix.installer }}" = uv ]; then
+            uv pip install --python .env/bin/python dist/*.whl pytest
+          else
+            .env/bin/python -m pip install dist/*.whl pytest
+          fi
+      - name: Test the installed package
+        run: |
+          .env/bin/pyperfguard --version
+          .env/bin/python -m pytest -q tests/python -p no:cacheprovider
+
   docs:
     name: Docs and packaging
     runs-on: ubuntu-latest
