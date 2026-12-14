@@ -158,7 +158,7 @@ pub fn run_benchmark(
         requested_metrics = vec![Metric::WallTime];
     }
 
-    Ok(BenchmarkResult::build(
+    let mut result = BenchmarkResult::build(
         bench.id.clone(),
         bench.description.clone(),
         command,
@@ -172,7 +172,9 @@ pub fn run_benchmark(
         repetitions,
         observations,
         errors,
-    ))
+    );
+    result.resource = bench.resource.clone();
+    Ok(result)
 }
 
 /// Build an ad-hoc benchmark definition from an explicit command. Used by

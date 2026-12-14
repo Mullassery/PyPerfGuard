@@ -223,6 +223,11 @@ pub struct BenchmarkResult {
     /// Aggregated summary (absent when no measurement succeeded).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub summary: Option<BenchmarkSummary>,
+    /// PAIF resource id of what the benchmark measures (its configured
+    /// `resource`, e.g. `airflow.dag:orders_daily`), so dependency graphs
+    /// can attach the measurement to that resource.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resource: Option<String>,
 }
 
 /// Human description of the measurement method for a metric.
@@ -321,6 +326,7 @@ impl BenchmarkResult {
             observations,
             errors,
             summary,
+            resource: None,
         }
     }
 
@@ -504,5 +510,19 @@ mod tests {
         let json = serde_json::to_string(&r).unwrap();
         let back: BenchmarkResult = serde_json::from_str(&json).unwrap();
         assert_eq!(r, back);
+    }
+
+    #[test]
+    fn resource_round_trips_and_is_optional() {
+        let mut r = sample_result();
+        let json = serde_json::to_string(&r).unwrap();
+        assert!(!json.contains("\"resource\""), "no resource key when unset");
+        let back: BenchmarkResult = serde_json::from_str(&json).unwrap();
+        assert_eq!(back.resource, None);
+
+        r.resource = Some("airflow.dag:orders_daily".into());
+        let json = serde_json::to_string(&r).unwrap();
+        let back: BenchmarkResult = serde_json::from_str(&json).unwrap();
+        assert_eq!(back.resource.as_deref(), Some("airflow.dag:orders_daily"));
     }
 }
