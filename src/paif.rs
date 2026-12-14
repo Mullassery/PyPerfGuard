@@ -78,6 +78,16 @@ fn trace_context(traceparent: Option<&str>) -> Value {
     json!({ "trace_id": random_hex(16), "span_id": span })
 }
 
+/// Provenance: the command, and `family` (installed family tools, uncovered
+/// phases, each tool's newest inbox report) unless `PAIF_FAMILY=0`.
+fn provenance(command: Vec<String>) -> Value {
+    let mut provenance = json!({ "command": command, "inputs": [] });
+    if let Some(family) = crate::family::provenance_block() {
+        provenance["family"] = family;
+    }
+    provenance
+}
+
 /// A PAIF document under construction.
 #[derive(Debug, Clone)]
 pub struct PaifDocument {
@@ -109,7 +119,7 @@ impl PaifDocument {
             correlation_id: std::env::var("PAIF_CORRELATION_ID")
                 .ok()
                 .filter(|s| !s.is_empty()),
-            provenance: json!({ "command": command, "inputs": [] }),
+            provenance: provenance(command),
             scope: None,
             findings: Vec::new(),
             counts: Vec::new(),

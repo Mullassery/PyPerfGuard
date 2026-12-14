@@ -654,6 +654,15 @@ fn check_writes_paif_linked_to_the_pipeline_resource() {
     assert_eq!(doc["tool"]["name"], "PyPerfGuard");
     assert_eq!(doc["trace"]["trace_id"], "0af7651916cd43dd8448eb211c80319c");
     assert_eq!(doc["scope"]["key"], "deadbeef");
+    // The family block: this tool is installed; the inbox was empty before.
+    let family = &doc["provenance"]["family"];
+    assert_eq!(family["registry_version"], "1");
+    assert!(family["installed"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|t| t["name"] == "PyPerfGuard"));
+    assert_eq!(family["inbox"], serde_json::json!({}));
     let findings = doc["findings"].as_array().unwrap();
     let regression = findings
         .iter()
@@ -747,4 +756,79 @@ fn check_paif_input_errors_are_descriptive() {
         "{}",
         stderr(&out)
     );
+}
+
+#[test]
+fn family_command_reports_this_tool_and_the_inbox() {
+    let tmp = tempfile::tempdir().unwrap();
+    let inbox = tmp.path().join("inbox");
+    std::fs::create_dir(&inbox).unwrap();
+    std::fs::write(
+        inbox.join("statguardian-20261214T110000Z-a.paif.json"),
+        r#"{"tool": {"name": "StatGuardian", "version": "2.11.0"},
+            "generated_at": "2026-12-14T11:00:00Z",
+            "provenance": {"command": ["statguardian", "validate"]},
+            "findings": [{"severity": "critical"}]}"#,
+    )
+    .unwrap();
+    let out = bin()
+        .env("PATH", tmp.path())
+        .args(["family", "--json", "--no-probe", "--inbox"])
+        .arg(&inbox)
+        .output()
+        .unwrap();
+    assert_eq!(code(&out), 0, "stderr={}", stderr(&out));
+    let report: serde_json::Value = serde_json::from_str(&stdout(&out)).unwrap();
+    assert_eq!(report["format"], "family-report/1");
+    assert_eq!(report["self"]["name"], "PyPerfGuard");
+    let latest = &report["inbox"]["reports"]["StatGuardian"]["latest"];
+    assert_eq!(latest["command"], "validate");
+    assert_eq!(latest["worst"], "critical");
+
+    let text = bin()
+        .env("PATH", tmp.path())
+        .args(["family", "--no-probe", "--inbox"])
+        .arg(&inbox)
+        .output()
+        .unwrap();
+    assert!(
+        stdout(&text).contains("seen from PyPerfGuard"),
+        "{}",
+        stdout(&text)
+    );
+
+    let missing = bin()
+        .args(["family", "--inbox", "/no/such/inbox"])
+        .output()
+        .unwrap();
+    assert_eq!(code(&missing), 2);
+    assert!(
+        stderr(&missing).contains("does not exist"),
+        "{}",
+        stderr(&missing)
+    );
+}
+
+#[test]
+fn paif_family_block_can_be_turned_off() {
+    let tmp = tempfile::tempdir().unwrap();
+    write_config(tmp.path(), synthetic_config());
+    let base = synthetic("synth", &["echo", "x"], &[100.0; 5], &[1000; 5]);
+    let bp = write_result(tmp.path(), "base.json", &base);
+    let out = bin()
+        .current_dir(tmp.path())
+        .env("PAIF_FAMILY", "0")
+        .args([
+            "check",
+            "--result",
+            bp.to_str().unwrap(),
+            "--baseline",
+            bp.to_str().unwrap(),
+            "--paif",
+            "-",
+        ])
+        .output()
+        .unwrap();
+    let doc: serde_json::Value = serde_json::from_str(&stdout(&out)).unwrap();
+    assert!(doc["provenance"].get("family").is_none(), "{doc}");
 }

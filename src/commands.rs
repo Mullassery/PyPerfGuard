@@ -33,6 +33,7 @@ pub fn dispatch(command: Command, config_path: Option<PathBuf>) -> Result<i32> {
         Command::History(a) => history_cmd(a, config_path),
         Command::Validate(a) => validate_cmd(a, config_path),
         Command::Doctor => doctor(config_path),
+        Command::Family(a) => family_cmd(&a),
         Command::Version => version(),
     }
 }
@@ -951,6 +952,24 @@ fn doctor(config_path: Option<PathBuf>) -> Result<i32> {
 // ---------------------------------------------------------------------------
 // version
 // ---------------------------------------------------------------------------
+
+fn family_cmd(args: &crate::cli::FamilyArgs) -> Result<i32> {
+    let registry = crate::family::registry()?;
+    let options = crate::family::Options {
+        inbox: args.inbox.clone(),
+        probe: !args.no_probe,
+        ..crate::family::Options::default()
+    };
+    let report = crate::family::build_report(&registry, &options)?;
+    if args.json {
+        let text = serde_json::to_string_pretty(&report)
+            .map_err(|e| Error::Serialization(e.to_string()))?;
+        println!("{text}");
+    } else {
+        print!("{}", crate::family::render_text(&report));
+    }
+    Ok(exit::SUCCESS)
+}
 
 fn version() -> Result<i32> {
     println!("pyperfguard {}", env!("CARGO_PKG_VERSION"));

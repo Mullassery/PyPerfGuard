@@ -55,6 +55,20 @@ pub struct Cli {
     pub command: Command,
 }
 
+/// Arguments for `pyperfguard family`.
+#[derive(Debug, Args)]
+pub struct FamilyArgs {
+    /// Print the report as JSON (`family-report/1`).
+    #[arg(long)]
+    pub json: bool,
+    /// Findings inbox to read (default: `PAIF_OUTPUT_DIR`).
+    #[arg(long, value_name = "DIR")]
+    pub inbox: Option<PathBuf>,
+    /// Do not run `<tool> --version` on the tools found.
+    #[arg(long)]
+    pub no_probe: bool,
+}
+
 /// Top-level subcommands.
 #[derive(Debug, Subcommand)]
 pub enum Command {
@@ -76,6 +90,9 @@ pub enum Command {
     Validate(ValidateArgs),
     /// Inspect supported capabilities and environment readiness.
     Doctor,
+    /// Show which family tools are installed, what they cover, and their
+    /// latest reports in the findings inbox.
+    Family(FamilyArgs),
     /// Display version and build information.
     Version,
 }

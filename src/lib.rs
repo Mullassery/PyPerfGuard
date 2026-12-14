@@ -11,6 +11,7 @@ pub mod commands;
 pub mod compare;
 pub mod config;
 pub mod error;
+pub mod family;
 pub mod git;
 pub mod metric;
 pub mod paif;

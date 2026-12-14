@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `pyperfguard family [--json] [--inbox DIR] [--no-probe]`: which tools of the Data Pipeline
+  Reliability & Quality family are installed (versions, what each covers, and any found on
+  `PATH` that cannot run), which pipeline phases none of them covers, and each tool's newest
+  report in the findings inbox. Every PAIF report carries the same view under
+  `provenance.family` (`PAIF_FAMILY=0` leaves it out).
+
 ## [0.3.0] - 2026-12-14
 
 ### Added
@@ -31,10 +40,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the underlying result files must exist in the receiving store.
 - Round-trip test.
 
-## [Unreleased]
+## [0.1.1] - 2026-10-14
 
 ### Added
-
 - Initial native Rust CLI with commands: `init`, `run`, `compare`, `baseline`,
   `check`, `report`, `history`, `validate`, `doctor`, `version`.
 - Benchmark execution engine with warm-ups, measured repetitions, per-run
