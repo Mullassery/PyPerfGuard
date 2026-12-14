@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-14
+
 ### Added
 - `pyperfguard family [--json] [--inbox DIR] [--no-probe]`: which tools of the Data Pipeline
   Reliability & Quality family are installed (versions, what each covers, and any found on
