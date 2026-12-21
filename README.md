@@ -1,6 +1,18 @@
 # PyPerfGuard
 
-[![PyPI](https://img.shields.io/pypi/v/pyperfguard.svg)](https://pypi.org/project/pyperfguard/)
+<!-- badges:start -->
+[![PyPI Version](https://img.shields.io/pypi/v/pyperfguard?logo=pypi&logoColor=white)](https://pypi.org/project/pyperfguard/)
+[![PyPI Downloads](https://img.shields.io/pypi/dm/pyperfguard?label=downloads%2Fmonth&logo=pypi&logoColor=white)](https://pypistats.org/packages/pyperfguard)
+[![Python Versions](https://img.shields.io/badge/python-3.8%2B-blue?logo=python&logoColor=white)](https://pypi.org/project/pyperfguard/)
+[![License](https://img.shields.io/github/license/Mullassery/PyPerfGuard)](https://github.com/Mullassery/PyPerfGuard/blob/main/LICENSE)
+
+[![CI](https://github.com/Mullassery/PyPerfGuard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Mullassery/PyPerfGuard/actions/workflows/ci.yml)
+
+[![GitHub Stars](https://img.shields.io/github/stars/Mullassery/PyPerfGuard?style=social)](https://github.com/Mullassery/PyPerfGuard/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/Mullassery/PyPerfGuard?style=social)](https://github.com/Mullassery/PyPerfGuard/forks)
+[![Last Commit](https://img.shields.io/github/last-commit/Mullassery/PyPerfGuard)](https://github.com/Mullassery/PyPerfGuard/commits/main)
+[![Open Issues](https://img.shields.io/github/issues/Mullassery/PyPerfGuard)](https://github.com/Mullassery/PyPerfGuard/issues)
+<!-- badges:end -->
 
 **Make performance regressions measurable, explainable, reproducible, and enforceable.**
 
