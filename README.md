@@ -59,6 +59,19 @@ records the method in every result. See [`docs/adr/0003-measurement-semantics.md
 > and nondeterministic program input. PyPerfGuard records environment metadata and reports
 > caveats, but it cannot make a noisy machine quiet.
 
+## What is tested
+
+**Well**: automated tests run the real code, including failures, against the real database or service it needs. **Partly**: only some paths are tested, or a local stand-in replaces the outside service. **No**: no automated test runs it. Try anything not marked **Well** with your own setup before you rely on it.
+
+| Area | Tested | How | Not tested |
+|---|---|---|---|
+| Measuring time, CPU and memory | **Well** | 119 Rust tests with real programs | Windows: some measurements are not available |
+| Comparison, statistics, rules | **Well** | Rust tests with known answers | Noisy shared machines |
+| Python package | **Partly** | 6 tests | No known gap |
+| GitHub Action | **No** | No test | A real workflow |
+
+Last checked: 2026-12-23.
+
 ## Installation
 
 ### From PyPI
