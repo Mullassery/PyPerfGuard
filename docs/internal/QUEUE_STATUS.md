@@ -6,7 +6,7 @@ This file records what was shipped, what is blocked/failed, and what is rejected
 - Baseline registry export/import for CI artifacts (0.2.0).
 
 ## Blocked / failed
-- crates.io/prebuilt binaries (no registry token); profiling.
+- crates.io release (no registry token); profiling. Prebuilt binaries ship as PyPI wheels.
 
 ## Rejected / deferred
 - Flamegraph profiling now.
