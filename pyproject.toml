@@ -4,12 +4,12 @@ build-backend = "maturin"
 
 [project]
 name = "pyperfguard"
-version = "0.4.0"
+version = "0.4.1"
 description = "Native benchmark runner and performance regression guard"
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "Apache-2.0" }
-authors = [{ name = "PyPerfGuard Contributors" }]
+authors = [{ name = "Georgi Mammen Mullassery", email = "mullassery@gmail.com" }]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",
@@ -21,6 +21,7 @@ classifiers = [
 ]
 
 [project.urls]
+Repository = "https://github.com/Mullassery/PyPerfGuard"
 Homepage = "https://github.com/Mullassery/PyPerfGuard"
 Issues = "https://github.com/Mullassery/PyPerfGuard/issues"
 
